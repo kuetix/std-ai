@@ -1,0 +1,41 @@
+module agent
+
+import services/common
+
+workflow agent {
+  start: RunAgent
+
+  state RunAgent {
+    action ai/agent.Run(
+      goal: $args.goal,
+      provider: $args.provider??"openai",
+      model: $args.model??"",
+      apiKey: $args.apiKey??"",
+      baseURL: $args.baseURL??"",
+      systemPrompt: $args.systemPrompt??"",
+      maxIterations: $args.maxIterations??8,
+      temperature: $args.temperature??0,
+      maxTokens: $args.maxTokens??0,
+      tools: $args.tools??{},
+      headers: {}
+    ) as AgentResult
+    on success -> Finish
+    on fail -> Failed
+  }
+
+  state Finish {
+    action services/common/response.Response(
+      value: $AgentResult.response,
+      statusCode: 200
+    ) as Response
+    end ok
+  }
+
+  state Failed {
+    action services/common/response.Response(
+      value: {error: $error.message},
+      statusCode: 500
+    ) as ErrorResponse
+    end fail
+  }
+}

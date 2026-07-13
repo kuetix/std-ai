@@ -1,0 +1,44 @@
+module prompt
+
+import services/common
+
+// Provider selection happens inside ai/prompt.Prompt (a router over the
+// per-provider transitions ai/prompt.OpenAI / .Anthropic / .Gemini). It is kept
+// in Go because this engine build does not evaluate `when`/`if` conditions at
+// runtime, so the choice cannot be branched reliably in WSL. The per-provider
+// transitions remain individually callable for callers that need them.
+workflow prompt {
+  start: PromptAI
+
+  state PromptAI {
+    action ai/prompt.Prompt(
+      provider: $args.provider??"openai",
+      prompt: $args.prompt,
+      model: $args.model??"",
+      apiKey: $args.apiKey??"",
+      baseURL: $args.baseURL??"",
+      systemPrompt: $args.systemPrompt??"",
+      temperature: $args.temperature??0,
+      maxTokens: $args.maxTokens??0,
+      headers: {}
+    ) as PromptResult
+    on success -> Finish
+    on fail -> Failed
+  }
+
+  state Finish {
+    action services/common/response.Response(
+      value: $PromptResult.response,
+      statusCode: 200
+    ) as Response
+    end ok
+  }
+
+  state Failed {
+    action services/common/response.Response(
+      value: {error: $error.message},
+      statusCode: 500
+    ) as ErrorResponse
+    end fail
+  }
+}

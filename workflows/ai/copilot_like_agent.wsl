@@ -1,0 +1,119 @@
+module copilot_like_agent
+
+import services/common
+
+const {
+  defaultSystemPrompt: "You are a repository coding agent similar to GitHub Copilot. First inspect context, then choose the smallest safe change, then explain the outcome briefly. Never invent files or symbols. Only use allowlisted tools. Prefer reading before writing. Use testing or build tools after code changes when available. Prefer git diff and changed-files tools before summarizing.",
+  defaultTools: {
+    fileTree: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "filesystem_tree",
+      transport: "http",
+      description: "List the workspace tree to understand project structure"
+    },
+    grepWorkspace: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "search_code",
+      transport: "http",
+      description: "Search code and filenames in the current workspace"
+    },
+    readFile: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "read_file",
+      transport: "http",
+      description: "Read file contents from the workspace"
+    },
+    applyPatch: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "apply_patch",
+      transport: "http",
+      description: "Apply targeted code changes"
+    },
+    runTests: {
+      kind: "http",
+      target: "http://127.0.0.1:8090/run-tests",
+      method: "POST",
+      description: "Run project tests or validation commands"
+    },
+    buildProject: {
+      kind: "http",
+      target: "http://127.0.0.1:8090/build",
+      method: "POST",
+      description: "Run the project build or compile step"
+    },
+    gitDiff: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "git_diff",
+      transport: "http",
+      description: "Show the current git diff for edited files"
+    },
+    changedFiles: {
+      kind: "mcp",
+      target: "http://127.0.0.1:8080/mcp",
+      tool: "git_changed_files",
+      transport: "http",
+      description: "List files changed in the current worktree"
+    },
+    lookupIssue: {
+      kind: "http",
+      target: "http://127.0.0.1:8090/github/issue",
+      method: "POST",
+      description: "Fetch GitHub issue details and comments"
+    },
+    lookupPullRequest: {
+      kind: "http",
+      target: "http://127.0.0.1:8090/github/pull-request",
+      method: "POST",
+      description: "Fetch GitHub pull request metadata, files, and discussion"
+    },
+    lookupDocs: {
+      kind: "http",
+      target: "http://127.0.0.1:8090/docs/search",
+      method: "POST",
+      description: "Search internal or external documentation"
+    }
+  }
+}
+
+workflow copilot_like_agent {
+  start: RunAgent
+
+  state RunAgent {
+    action ai/agent.Run(
+      goal: $args.goal,
+      provider: $args.provider??"openai",
+      model: $args.model??"",
+      apiKey: $args.apiKey??"",
+      baseURL: $args.baseURL??"",
+      systemPrompt: $args.systemPrompt??$constants.defaultSystemPrompt,
+      maxIterations: $args.maxIterations??12,
+      temperature: $args.temperature??0,
+      maxTokens: $args.maxTokens??0,
+      tools: $args.tools??$constants.defaultTools,
+      headers: {}
+    ) as AgentResult
+    on success -> Finish
+    on fail -> Failed
+  }
+
+  state Finish {
+    action services/common/response.Response(
+      value: $AgentResult.response,
+      statusCode: 200
+    ) as Response
+    end ok
+  }
+
+  state Failed {
+    action services/common/response.Response(
+      value: {error: $error.message},
+      statusCode: 500
+    ) as ErrorResponse
+    end fail
+  }
+}

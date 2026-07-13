@@ -1,0 +1,12 @@
+{
+  "name": "ai",
+  "type": "package",
+  "version": "0.1.0",
+  "description": "Kuetix engine package: ai",
+  "author": "",
+  "license": "MIT",
+  "dependencies": {}
+  "engine": "v0.1.4",
+  "publisher": "",
+  "keywords": []
+}

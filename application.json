@@ -1,0 +1,9 @@
+{
+  "name": "ai",
+  "type": "package",
+  "description": "Kuetix Engine application: ai",
+  "version": "0.1.0",
+  "engine": "v0.1.4",
+  "created_at": "2026-06-07T23:21:08.514269+02:00",
+  "updated_at": "2026-06-07T23:21:08.51427+02:00"
+}
