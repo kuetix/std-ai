@@ -1,12 +1,21 @@
 {
-  "name": "ai",
+  "name": "kuetix/ai",
   "type": "package",
   "version": "0.1.0",
-  "description": "Kuetix engine package: ai",
+  "description": "Kuetix engine package: AI agent, prompt, and external-tool transitions",
   "author": "",
   "license": "MIT",
-  "dependencies": {}
+  "dependencies": {},
   "engine": "v0.1.4",
   "publisher": "",
-  "keywords": []
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "package",
+    "module"
+  ],
+  "modules": [
+    "github.com/kuetix/std-ai"
+  ]
 }
