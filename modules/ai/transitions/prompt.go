@@ -39,7 +39,7 @@ type openAIRequest struct {
 	Model       string        `json:"model"`
 	Messages    []chatMessage `json:"messages"`
 	Temperature float64       `json:"temperature,omitempty"`
-	MaxTokens   int           `json:"max_tokens,omitempty"`
+	MaxTokens   int           `json:"max_completion_tokens,omitempty"`
 }
 
 type openAIChoice struct {
@@ -160,6 +160,10 @@ func normalizeProvider(provider string) string {
 		return providerAnthropic
 	case providerGemini:
 		return providerGemini
+	case providerClaudeCode, "claude_code", "claudecode", "claude-cli":
+		return providerClaudeCode
+	case providerClaudeLocal, "claude_code_local", "claude-local", "lmstudio":
+		return providerClaudeLocal
 	default:
 		return strings.ToLower(strings.TrimSpace(provider))
 	}
@@ -176,6 +180,16 @@ func resolveProviderConfig(provider, model, apiKey, baseURL string) providerConf
 		cfg.APIKey = firstNonEmpty(apiKey, resolveFirstEnv("AI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"))
 		cfg.Model = firstNonEmpty(model, resolveFirstEnv("AI_MODEL", "GEMINI_MODEL"), "gemini-2.0-flash")
 		cfg.BaseURL = firstNonEmpty(baseURL, resolveFirstEnv("AI_BASE_URL", "GEMINI_BASE_URL"))
+	case providerClaudeCode:
+		// Authenticated by the local Claude Code login unless a key is given.
+		// An empty model lets the CLI use its configured default.
+		cfg.APIKey = firstNonEmpty(apiKey)
+		cfg.Model = firstNonEmpty(model, resolveFirstEnv("AI_MODEL", "CLAUDE_CODE_MODEL"))
+		cfg.BaseURL = firstNonEmpty(baseURL, resolveFirstEnv("CLAUDE_CODE_BASE_URL"))
+	case providerClaudeLocal:
+		cfg.APIKey = firstNonEmpty(apiKey, resolveFirstEnv("LOCAL_AI_API_KEY", "LMSTUDIO_API_KEY"), "lmstudio")
+		cfg.Model = firstNonEmpty(model, resolveFirstEnv("LOCAL_AI_MODEL", "LMSTUDIO_MODEL"))
+		cfg.BaseURL = firstNonEmpty(baseURL, resolveFirstEnv("LOCAL_AI_BASE_URL", "LMSTUDIO_BASE_URL"), defaultLocalBaseURL)
 	default:
 		cfg.Name = providerOpenAI
 		cfg.APIKey = firstNonEmpty(apiKey, resolveFirstEnv("AI_API_KEY", "OPENAI_API_KEY"))
@@ -570,12 +584,12 @@ func callProvider(providerName, prompt, model, apiKey, baseURL, systemPrompt str
 	}
 
 	cfg := resolveProviderConfig(providerName, model, apiKey, baseURL)
-	if cfg.Name != providerOpenAI && cfg.Name != providerAnthropic && cfg.Name != providerGemini {
+	if cfg.Name != providerOpenAI && cfg.Name != providerAnthropic && cfg.Name != providerGemini && cfg.Name != providerClaudeCode && cfg.Name != providerClaudeLocal {
 		r.Error = fmt.Errorf("unsupported provider: %s", providerName)
 		r.StatusCode = http.StatusBadRequest
 		return
 	}
-	if cfg.APIKey == "" {
+	if cfg.APIKey == "" && cfg.Name != providerClaudeCode && cfg.Name != providerClaudeLocal {
 		r.Error = fmt.Errorf("apiKey is required for provider %s", cfg.Name)
 		r.StatusCode = http.StatusUnauthorized
 		return
@@ -588,6 +602,8 @@ func callProvider(providerName, prompt, model, apiKey, baseURL, systemPrompt str
 	)
 
 	switch cfg.Name {
+	case providerClaudeCode, providerClaudeLocal:
+		result, statusCode, err = executeClaudeCodeRequest(cfg, prompt, systemPrompt)
 	case providerAnthropic:
 		result, statusCode, err = executeAnthropicRequest(cfg, prompt, systemPrompt, temperature, maxTokens, headers)
 	case providerGemini:
@@ -609,7 +625,7 @@ func callProvider(providerName, prompt, model, apiKey, baseURL, systemPrompt str
 // correct provider transition. It never returns the API key.
 func (t *promptTransitions) Resolve(provider, model, baseURL string) (r domain.FlowStepResult) {
 	switch normalizeProvider(provider) {
-	case providerOpenAI, providerAnthropic, providerGemini:
+	case providerOpenAI, providerAnthropic, providerGemini, providerClaudeCode, providerClaudeLocal:
 	default:
 		r.Error = fmt.Errorf("unsupported provider: %s", provider)
 		r.StatusCode = http.StatusBadRequest
@@ -642,7 +658,7 @@ func (t *promptTransitions) Gemini(prompt, model, apiKey, baseURL, systemPrompt 
 }
 
 // Prompt routes to the requested provider. It is a thin dispatcher over the
-// per-provider transitions (OpenAI, Anthropic, Gemini) and is kept for callers
+// per-provider transitions (OpenAI, Anthropic, Gemini, ClaudeCode, ClaudeCodeLocal) and is kept for callers
 // that prefer a single entrypoint.
 func (t *promptTransitions) Prompt(provider, prompt, model, apiKey, baseURL, systemPrompt string, temperature float64, maxTokens int, headers map[string]interface{}) (r domain.FlowStepResult) {
 	switch normalizeProvider(provider) {
@@ -650,6 +666,10 @@ func (t *promptTransitions) Prompt(provider, prompt, model, apiKey, baseURL, sys
 		return t.Anthropic(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers)
 	case providerGemini:
 		return t.Gemini(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers)
+	case providerClaudeCode:
+		return t.ClaudeCode(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers)
+	case providerClaudeLocal:
+		return t.ClaudeCodeLocal(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers)
 	case providerOpenAI:
 		return t.OpenAI(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers)
 	default:

@@ -3,7 +3,7 @@ module prompt
 import services/common
 
 // Provider selection happens inside ai/prompt.Prompt (a router over the
-// per-provider transitions ai/prompt.OpenAI / .Anthropic / .Gemini). It is kept
+// per-provider transitions ai/prompt.OpenAI / .Anthropic / .Gemini / .ClaudeCode / .ClaudeCodeLocal). It is kept
 // in Go because this engine build does not evaluate `when`/`if` conditions at
 // runtime, so the choice cannot be branched reliably in WSL. The per-provider
 // transitions remain individually callable for callers that need them.

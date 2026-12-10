@@ -9,8 +9,11 @@ Prompt (`ai/prompt`):
 - `ai/prompt.OpenAI` — sends a prompt to an OpenAI-compatible endpoint
 - `ai/prompt.Anthropic` — sends a prompt to the Anthropic messages endpoint
 - `ai/prompt.Gemini` — sends a prompt to the Gemini generateContent endpoint
+- `ai/prompt.ClaudeCode` — sends a prompt to Anthropic through the Claude Code CLI (`claude -p`); no API key, uses your Claude Code login
+- `ai/prompt.ClaudeCodeLocal` — runs `claude -p` against a local Anthropic-compatible server (LM Studio), so Claude Code drives a local model
+- `ai/prompt.LocalModels` — lists the models a local server offers, for the `model` argument of `ClaudeCodeLocal`
 - `ai/prompt.Resolve` — normalizes the provider and resolves its model/base URL (no API key, no model call)
-- `ai/prompt.Prompt` — thin router over the three provider transitions
+- `ai/prompt.Prompt` — thin router over the provider transitions
 
 Agent (`ai/agent`):
 
@@ -30,7 +33,7 @@ External (`ai/external`):
 - `ai/external.Execute` — generic external adapter dispatcher
 
 The larger transitions are decomposed into smaller, independently callable ones:
-`Prompt` is a router over `OpenAI`/`Anthropic`/`Gemini`; `Decide` composes
+`Prompt` is a router over `OpenAI`/`Anthropic`/`Gemini`/`ClaudeCode`/`ClaudeCodeLocal`; `Decide` composes
 `BuildPrompt`/`ParseDecision`; `ExecuteTool` routes to
 `ExecuteWorkflowTool`/`ExecuteExternalTool`; and `Run` drives the loop over
 `Decide`/`ExecuteTool`/`AppendTurn`.
@@ -74,6 +77,19 @@ looping needed to split these flows further into WSL states:
   - `GEMINI_API_KEY` or `GOOGLE_API_KEY`
   - `GEMINI_MODEL`
   - `GEMINI_BASE_URL`
+- Claude Code (`provider="claude-code"`, aliases `claude_code`, `claudecode`, `claude-cli`) — Anthropic via the `claude` login:
+  - no API key needed; `apiKey` / `baseURL` optionally set `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL` for the process
+  - `CLAUDE_CODE_MODEL` (or `AI_MODEL`) — optional, empty uses the CLI default
+  - `CLAUDE_CODE_BASE_URL` — optional endpoint override
+  - `CLAUDE_CODE_BIN` — path to the binary, default `claude`
+- Claude Code on a local model (`provider="claude-code-local"`, aliases `lmstudio`, `claude-local`, `claude_code_local`):
+  - `baseURL` / `LOCAL_AI_BASE_URL` / `LMSTUDIO_BASE_URL` — default `http://localhost:1234`
+  - `model` / `LOCAL_AI_MODEL` / `LMSTUDIO_MODEL` — required; when missing, the error lists the models the server offers (or call `ai/prompt.LocalModels`)
+  - `apiKey` / `LOCAL_AI_API_KEY` / `LMSTUDIO_API_KEY` — placeholder token, default `lmstudio`
+  - every Claude Code model slot is routed to the chosen local model; `costUSD` is omitted because the CLI prices unknown models as paid ones
+- Both Claude Code providers send the prompt on stdin to `claude -p --output-format json --tools ""` from a neutral
+  working directory, so it is a plain text completion with no file or shell access. `temperature` and `maxTokens`
+  are ignored by the CLI.
 
 ## Workflow example
 
@@ -81,6 +97,8 @@ looping needed to split these flows further into WSL states:
 kue run workflows/ai/prompt.wsl provider="openai" prompt="Write a haiku about workflows"
 kue run workflows/ai/prompt.wsl provider="anthropic" prompt="Write a haiku about workflows"
 kue run workflows/ai/prompt.wsl provider="gemini" prompt="Write a haiku about workflows"
+kue run workflows/ai/prompt.wsl provider="claude-code" prompt="Write a haiku about workflows"
+kue run workflows/ai/prompt.wsl provider="lmstudio" model="qwen/qwen3-1.7b" prompt="Write a haiku about workflows"
 ```
 
 ## Agent workflow example

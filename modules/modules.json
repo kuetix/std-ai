@@ -987,6 +987,124 @@
         }
       },
       {
+        "value": "ClaudeCode",
+        "label": "ClaudeCode(prompt string, model string, apiKey string, baseURL string, systemPrompt string, temperature float64, maxTokens int, headers map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "ClaudeCode(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers) r",
+        "types": "ClaudeCode(string, string, string, string, string, float64, int, map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 8 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "ClaudeCode",
+          "receiver_type": "*promptTransitions",
+          "num_in": 8,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string",
+            "string",
+            "string",
+            "string",
+            "float64",
+            "int",
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prompt",
+            "model",
+            "apiKey",
+            "baseURL",
+            "systemPrompt",
+            "temperature",
+            "maxTokens",
+            "headers"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "ClaudeCodeLocal",
+        "label": "ClaudeCodeLocal(prompt string, model string, apiKey string, baseURL string, systemPrompt string, temperature float64, maxTokens int, headers map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "ClaudeCodeLocal(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers) r",
+        "types": "ClaudeCodeLocal(string, string, string, string, string, float64, int, map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 8 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "ClaudeCodeLocal",
+          "receiver_type": "*promptTransitions",
+          "num_in": 8,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string",
+            "string",
+            "string",
+            "string",
+            "float64",
+            "int",
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prompt",
+            "model",
+            "apiKey",
+            "baseURL",
+            "systemPrompt",
+            "temperature",
+            "maxTokens",
+            "headers"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "LocalModels",
+        "label": "LocalModels(baseURL string) (r domain.FlowStepResult)",
+        "names": "LocalModels(baseURL) r",
+        "types": "LocalModels(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "LocalModels",
+          "receiver_type": "*promptTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "baseURL"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
         "value": "Resolve",
         "label": "Resolve(provider string, model string, baseURL string) (r domain.FlowStepResult)",
         "names": "Resolve(provider, model, baseURL) r",
@@ -1146,6 +1264,124 @@
             "temperature",
             "maxTokens",
             "headers"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "ClaudeCode",
+        "label": "ClaudeCode(prompt string, model string, apiKey string, baseURL string, systemPrompt string, temperature float64, maxTokens int, headers map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "ClaudeCode(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers) r",
+        "types": "ClaudeCode(string, string, string, string, string, float64, int, map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 8 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "ClaudeCode",
+          "receiver_type": "*promptTransitions",
+          "num_in": 8,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string",
+            "string",
+            "string",
+            "string",
+            "float64",
+            "int",
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prompt",
+            "model",
+            "apiKey",
+            "baseURL",
+            "systemPrompt",
+            "temperature",
+            "maxTokens",
+            "headers"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "ClaudeCodeLocal",
+        "label": "ClaudeCodeLocal(prompt string, model string, apiKey string, baseURL string, systemPrompt string, temperature float64, maxTokens int, headers map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "ClaudeCodeLocal(prompt, model, apiKey, baseURL, systemPrompt, temperature, maxTokens, headers) r",
+        "types": "ClaudeCodeLocal(string, string, string, string, string, float64, int, map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 8 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "ClaudeCodeLocal",
+          "receiver_type": "*promptTransitions",
+          "num_in": 8,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string",
+            "string",
+            "string",
+            "string",
+            "float64",
+            "int",
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prompt",
+            "model",
+            "apiKey",
+            "baseURL",
+            "systemPrompt",
+            "temperature",
+            "maxTokens",
+            "headers"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "LocalModels",
+        "label": "LocalModels(baseURL string) (r domain.FlowStepResult)",
+        "names": "LocalModels(baseURL) r",
+        "types": "LocalModels(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-ai",
+          "file_path": "modules/ai/transitions/claude_code.go",
+          "module_path": "modules",
+          "namespace": "ai",
+          "class": "prompt",
+          "name": "LocalModels",
+          "receiver_type": "*promptTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "baseURL"
           ],
           "return_names": [
             "r"
